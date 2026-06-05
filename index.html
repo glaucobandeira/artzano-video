@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtZano - A Nova Casa do Seu Trabalho Manual</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+    <!-- Animações limpas usando IntersectionObserver Nativo (funciona offline e localmente) -->
+    <style>
+        body {
+            font-family: 'Geist', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero vídeo pinned controlado por scroll */
+        #hero-scroll-container {
+            position: relative;
+            /* altura total = viewport + espaço extra para o scroll controlar o vídeo */
+            height: 400vh;
+        }
+
+        #hero-pinned {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #hero-overlay {
+            position: absolute;
+            inset: 0;
+            /* gradiente escuro forte na esquerda onde fica o texto */
+            background: linear-gradient(
+                to right,
+                rgba(0, 0, 0, 0.75) 0%,
+                rgba(0, 0, 0, 0.55) 45%,
+                rgba(0, 0, 0, 0.25) 70%,
+                rgba(0, 0, 0, 0.15) 100%
+            );
+            z-index: 1;
+        }
+
+        #hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Barra de progresso sutil do vídeo */
+        #hero-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: #c2410c;
+            z-index: 3;
+            transition: width 0.05s linear;
+        }
+
+        /* Indicador de scroll */
+        #scroll-hint {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            animation: bounce-down 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce-down {
+            0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.6; }
+            50% { transform: translateX(-50%) translateY(10px); opacity: 1; }
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Aplica o delay se existir no HTML
+                        const delay = entry.target.style.transitionDelay || '0ms';
+                        entry.target.classList.add('revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#f8fafc',
+                        surface: '#ffffff',
+                        primary: '#c2410c',
+                        'primary-hover': '#9a3412',
+                        text: '#0f172a',
+                        muted: '#475569',
+                        border: '#e2e8f0',
+                    }
+                }
+            }
+        }
+
+        // Dica de Ouro de Guerrilha: Lógica do formulário
+        function handleFormSubmit(event) {
+            event.preventDefault(); // Impede o envio padrão
+
+            // Aqui seria a integração real (API/Webhook). Simulando sucesso e redirecionando:
+            const whatsappLink = "https://wa.me/5511999999999?text=Ol%C3%A1!%20Fiz%20meu%20pr%C3%A9-cadastro%20no%20ArtZano%20e%20quero%20entrar%20no%20grupo%20exclusivo%20de%20fundadores.";
+
+            // Oculta o form e mostra o estado de sucesso
+            document.getElementById('form-container').classList.add('hidden');
+            document.getElementById('success-state').classList.remove('hidden');
+
+            // Redireciona automaticamente após 3 segundos, ou o usuário pode clicar no botão
+            setTimeout(() => {
+                window.location.href = whatsappLink;
+            }, 3000);
+        }
+    </script>
+</head>
+
+<body class="bg-background text-text antialiased selection:bg-primary/20">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-background/90 backdrop-blur-md border-b border-border">
+        <div class="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 shrink-0">
+                <img src="imagens/logotipo.png" alt="ArtZano Logo" class="h-[80px] object-contain">
+            </a>
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#solucao" class="text-sm font-medium text-muted hover:text-text transition-colors">A Nossa
+                    Solução</a>
+                <a href="#beneficios"
+                    class="text-sm font-medium text-muted hover:text-text transition-colors">Benefícios</a>
+                <a href="#como-funciona" class="text-sm font-medium text-muted hover:text-text transition-colors">Como
+                    Funciona</a>
+            </nav>
+            <a href="#cadastro"
+                class="hidden md:inline-flex bg-primary text-white text-sm font-medium px-5 py-2.5 rounded hover:bg-primary-hover transition-colors shadow-sm active:scale-[0.98]">
+                Quero Ser Fundador
+            </a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Hero Section: Vídeo controlado por scroll -->
+        <div id="hero-scroll-container">
+            <div id="hero-pinned">
+                <video id="hero-video" src="imagens/video_scroll.mp4" muted playsinline preload="auto"></video>
+                <div id="hero-overlay"></div>
+                <div id="hero-content" class="max-w-7xl mx-auto px-6">
+                    <div class="w-full md:w-1/2 space-y-8">
+                        <h1 class="text-5xl md:text-6xl font-display font-semibold tracking-tight text-white leading-[1.1] drop-shadow-lg">
+                            O mercado tradicional mudou, mas o seu trabalho feito à mão acabou de ganhar uma nova casa.
+                        </h1>
+                        <p class="text-lg text-white/80 leading-relaxed max-w-[45ch]">
+                            Conheça o ArtZano: o marketplace feito por quem entende o ritmo do artesanato. Taxas justas, suporte
+                            humano e ferramentas desenhadas para o seu negócio personalizado.
+                        </p>
+                        <div class="pt-4 flex flex-wrap gap-4">
+                            <a href="#cadastro"
+                                class="inline-flex items-center justify-center bg-primary text-white text-sm font-medium px-6 py-3 rounded hover:bg-primary-hover transition-colors shadow-sm active:scale-[0.98]">
+                                Quero Ser um Vendedor Fundador
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div id="hero-progress" style="width: 0%;"></div>
+                <div id="scroll-hint">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- A Dor vs Nossa Solução -->
+        <section id="solucao" class="border-t border-border bg-surface">
+            <div class="max-w-7xl mx-auto px-6 py-24">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-24">
+                    <div class="md:col-span-4 reveal">
+                        <h2 class="text-3xl md:text-4xl font-display font-semibold tracking-tight text-text mb-4">A
+                            Nossa Solução</h2>
+                        <p class="text-muted leading-relaxed">Conhecemos as dificuldades enfrentadas nas grandes
+                            plataformas. Nós criamos um modelo que respeita o seu tempo.</p>
+                    </div>
+
+                    <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-16 reveal"
+                        style="transition-delay: 100ms;">
+
+                        <!-- Mercado Tradicional -->
+                        <div class="space-y-8">
+                            <div class="border-b border-border pb-4">
+                                <h3 class="text-lg font-medium text-muted">Mercado Tradicional</h3>
+                            </div>
+                            <ul class="space-y-6">
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Taxas Abusivas</div>
+                                    <div class="text-sm text-muted">Comissões de até 25% que penalizam sua margem de
+                                        lucro.</div>
+                                </li>
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Repasses Demorados</div>
+                                    <div class="text-sm text-muted">Espera de 30 dias para receber, prejudicando seu
+                                        fluxo de caixa.</div>
+                                </li>
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Punições Injustas</div>
+                                    <div class="text-sm text-muted">Suporte robotizado e punições automáticas por prazos
+                                        de produção que exigem cuidado.</div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- ArtZano -->
+                        <div class="space-y-8">
+                            <div class="border-b border-primary/30 pb-4 flex justify-between items-center">
+                                <h3 class="text-lg font-medium text-primary">ArtZano</h3>
+                            </div>
+                            <ul class="space-y-6">
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Taxas Justas</div>
+                                    <div class="text-sm text-muted">Apenas 10% de comissão por venda. A verdadeira
+                                        valorização do seu tempo e esforço.</div>
+                                </li>
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Dinheiro na Mão Mais Rápido</div>
+                                    <div class="text-sm text-muted">Liberação do saldo em até 7 dias após a entrega, com
+                                        extrato financeiro transparente.</div>
+                                </li>
+                                <li>
+                                    <div class="text-sm font-semibold text-text mb-1">Respeito ao Tempo de Produção
+                                    </div>
+                                    <div class="text-sm text-muted">Sistema inteligente que entende e respeita prazos
+                                        para peças personalizadas. Sem robôs, sem punições cegas.</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefícios do Pré-Cadastro -->
+        <section id="beneficios" class="border-t border-border bg-background">
+            <div class="max-w-7xl mx-auto px-6 py-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 items-center">
+
+                    <!-- Lista de benefícios com numeração tipográfica -->
+                    <div class="space-y-6 reveal">
+                        <div class="mb-8">
+                            <h2 class="text-3xl md:text-4xl font-display font-semibold tracking-tight text-text mb-4">
+                                Benefícios do Pré-Cadastro</h2>
+                            <p class="text-muted leading-relaxed">Mesmo com o marketplace em desenvolvimento, deixar seu
+                                contato agora garante vantagens exclusivas de pioneirismo.</p>
+                        </div>
+
+                        <!-- Benefício 01 -->
+                        <div class="flex gap-6 items-start border-b border-border pb-6">
+                            <span
+                                class="font-display text-5xl font-bold text-primary/20 leading-none shrink-0 select-none"
+                                aria-hidden="true">01</span>
+                            <div>
+                                <h3 class="text-lg font-display font-medium text-text mb-2">Portabilidade de Reputação
+                                </h3>
+                                <p class="text-sm text-muted leading-relaxed">Já tinha uma loja de sucesso em outra
+                                    plataforma? Traga seu histórico positivo para o ArtZano e pule as fases iniciais de
+                                    avaliação para começar vendendo.</p>
+                            </div>
+                        </div>
+
+                        <!-- Benefício 02 -->
+                        <div class="flex gap-6 items-start border-b border-border pb-6">
+                            <span
+                                class="font-display text-5xl font-bold text-primary/20 leading-none shrink-0 select-none"
+                                aria-hidden="true">02</span>
+                            <div>
+                                <h3 class="text-lg font-display font-medium text-text mb-2">Assessoria de Migração</h3>
+                                <p class="text-sm text-muted leading-relaxed">Odeia burocracia? Os primeiros 50 artesãos
+                                    cadastrados terão suporte da nossa equipe interna para cadastrar manualmente seus
+                                    primeiros 20 produtos. Trabalho zero para você!</p>
+                            </div>
+                        </div>
+
+                        <!-- Benefício 03 -->
+                        <div class="flex gap-6 items-start">
+                            <span
+                                class="font-display text-5xl font-bold text-primary/20 leading-none shrink-0 select-none"
+                                aria-hidden="true">03</span>
+                            <div>
+                                <h3 class="text-lg font-display font-medium text-text mb-2">Condição Comercial de
+                                    Lançamento</h3>
+                                <p class="text-sm text-muted leading-relaxed">Isenção de taxas fixas nos primeiros meses
+                                    e prioridade absoluta de posicionamento nas buscas do site para os primeiros
+                                    inscritos.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Imagem editorial -->
+                    <div class="reveal" style="transition-delay: 100ms;">
+                        <div class="relative rounded-2xl overflow-hidden aspect-[3/4] border border-border shadow-sm">
+                            <img src="imagens/beneficios.png" alt="Artesã organizando seus produtos em prateleira"
+                                class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Como Vai Funcionar -->
+        <section id="como-funciona" class="border-t border-border bg-surface">
+            <div class="max-w-7xl mx-auto px-6 py-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 items-center">
+
+                    <div class="order-2 md:order-1 reveal">
+                        <div class="relative rounded-2xl overflow-hidden aspect-[4/3] border border-border shadow-sm">
+                            <!-- Imagem gerada com IA injetada aqui -->
+                            <img src="imagens/workflow.png" alt="Ambiente de trabalho limpo de artesão"
+                                class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <div class="order-1 md:order-2 space-y-12 reveal" style="transition-delay: 100ms;">
+                        <div>
+                            <h2 class="text-3xl md:text-4xl font-display font-semibold tracking-tight text-text mb-4">
+                                Como vai funcionar</h2>
+                            <p class="text-muted leading-relaxed">Transparência em cada etapa do processo para que você
+                                saiba exatamente onde estamos.</p>
+                        </div>
+
+                        <ul class="space-y-8 relative">
+                            <!-- Linha conectora -->
+                            <div class="absolute left-[11px] top-2 bottom-2 w-px bg-border z-0"></div>
+
+                            <li class="relative z-10 flex gap-6">
+                                <div
+                                    class="shrink-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-4 border-surface shadow-sm mt-0.5">
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-semibold text-text mb-1">1. Faça seu Pré-Cadastro</h3>
+                                    <p class="text-sm text-muted">Deixe seus dados no formulário e garanta os benefícios
+                                        e condições de vendedor pioneiro.</p>
+                                </div>
+                            </li>
+
+                            <li class="relative z-10 flex gap-6">
+                                <div
+                                    class="shrink-0 w-6 h-6 rounded-full bg-background border border-border flex items-center justify-center shadow-sm mt-0.5">
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-semibold text-text mb-1">2. Validação</h3>
+                                    <p class="text-sm text-muted">Nossa equipe entrará em contato com você pessoalmente
+                                        para entender seu nicho e planejar a migração.</p>
+                                </div>
+                            </li>
+
+                            <li class="relative z-10 flex gap-6">
+                                <div
+                                    class="shrink-0 w-6 h-6 rounded-full bg-background border border-border flex items-center justify-center shadow-sm mt-0.5">
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-semibold text-text mb-1">3. Abertura das Portas</h3>
+                                    <p class="text-sm text-muted">Você recebe acesso antecipado à plataforma para montar
+                                        sua loja impecável antes do público geral chegar.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Form & CTA Final -->
+        <section id="cadastro" class="border-t border-border bg-background">
+            <div class="max-w-3xl mx-auto px-6 py-24 reveal">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-display font-semibold tracking-tight text-text mb-4">Proteja o
+                        futuro do seu negócio.</h2>
+                    <p class="text-muted">As vagas para os benefícios de lançamento (como a portabilidade de reputação)
+                        são estritamente limitadas.</p>
+                </div>
+
+                <div id="form-container" class="bg-surface border border-border rounded-xl p-8 md:p-12 shadow-sm">
+                    <form class="space-y-6" onsubmit="handleFormSubmit(event)">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="nome" class="block text-sm font-medium text-text">Nome Completo /
+                                    Marca</label>
+                                <input id="nome" type="text"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    required>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="email" class="block text-sm font-medium text-text">E-mail</label>
+                                <input id="email" type="email"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="whatsapp" class="block text-sm font-medium text-text">WhatsApp (com
+                                    DDD)</label>
+                                <input id="whatsapp" type="tel"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    required>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="link" class="block text-sm font-medium text-text">Link da Loja Atual /
+                                    Instagram</label>
+                                <input id="link" type="url"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    placeholder="https://" required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="categoria" class="block text-sm font-medium text-text">Principal Categoria /
+                                    Nicho</label>
+                                <select id="categoria"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    required>
+                                    <option value="" disabled selected>Selecione...</option>
+                                    <option value="artesanato">Artesanato</option>
+                                    <option value="moda">Moda</option>
+                                    <option value="decoracao">Decoração</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="quantidade" class="block text-sm font-medium text-text">Quantos produtos
+                                    você vende hoje?</label>
+                                <select id="quantidade"
+                                    class="w-full bg-background border border-border rounded px-4 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    required>
+                                    <option value="" disabled selected>Selecione...</option>
+                                    <option value="1-20">1 a 20</option>
+                                    <option value="21-50">21 a 50</option>
+                                    <option value="50+">Mais de 50</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-6">
+                            <button type="submit"
+                                class="w-full bg-primary text-white font-medium py-3 rounded hover:bg-primary-hover transition-colors shadow-sm active:scale-[0.98]">
+                                Garantir Vaga e Benefícios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Estado de Sucesso / Dica de Ouro -->
+                <div id="success-state"
+                    class="hidden bg-surface border border-primary/30 rounded-xl p-8 md:p-12 text-center shadow-sm">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="material-symbols-outlined text-primary text-3xl">check_circle</span>
+                    </div>
+                    <h3 class="text-2xl font-display font-semibold text-text mb-4">Pronto! Sua vaga está garantida.</h3>
+                    <p class="text-muted mb-8 max-w-lg mx-auto">
+                        Quer receber atualizações dos bastidores do desenvolvimento e dicas de vendas antes de todo
+                        mundo?
+                    </p>
+                    <a href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Fiz%20meu%20pr%C3%A9-cadastro%20no%20ArtZano%20e%20quero%20entrar%20no%20grupo%20exclusivo%20de%20fundadores."
+                        class="inline-flex items-center justify-center bg-[#25D366] text-white font-medium px-6 py-3 rounded hover:bg-[#20bd5a] transition-colors shadow-sm active:scale-[0.98]">
+                        Entrar no Grupo Exclusivo de WhatsApp
+                    </a>
+                    <p class="text-xs text-muted mt-4">Redirecionando automaticamente em instantes...</p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-border bg-surface py-12">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <a href="#" class="shrink-0">
+                <img src="imagens/logotipo.png" alt="ArtZano Logo"
+                    class="h-[70px] object-contain opacity-80 hover:opacity-100 transition-opacity">
+            </a>
+
+            <nav class="flex flex-wrap justify-center gap-6">
+                <a href="#" class="text-sm text-muted hover:text-text transition-colors">Sobre</a>
+                <a href="#" class="text-sm text-muted hover:text-text transition-colors">Termos</a>
+                <a href="#" class="text-sm text-muted hover:text-text transition-colors">Privacidade</a>
+                <a href="#" class="text-sm text-muted hover:text-text transition-colors">Contato</a>
+            </nav>
+
+            <div class="text-sm text-muted text-center md:text-right">
+                © 2026 ArtZano. Todos os direitos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script de controle do vídeo por scroll -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('hero-video');
+            const container = document.getElementById('hero-scroll-container');
+            const progress = document.getElementById('hero-progress');
+            const scrollHint = document.getElementById('scroll-hint');
+
+            let videoDuration = 0;
+            let ticking = false;
+
+            // Espera o vídeo estar pronto para ler a duração
+            video.addEventListener('loadedmetadata', () => {
+                videoDuration = video.duration;
+                // Pausa o vídeo imediatamente (controle manual)
+                video.pause();
+                video.currentTime = 0;
+            });
+
+            function updateVideoOnScroll() {
+                if (!videoDuration) return;
+
+                const rect = container.getBoundingClientRect();
+                const containerTop = -rect.top; // quanto já rolou dentro do container
+                const scrollableDistance = container.offsetHeight - window.innerHeight;
+
+                // Progresso de 0 a 1
+                const rawProgress = containerTop / scrollableDistance;
+                const clampedProgress = Math.max(0, Math.min(1, rawProgress));
+
+                // Mapeia para o tempo do vídeo
+                const targetTime = clampedProgress * videoDuration;
+                video.currentTime = targetTime;
+
+                // Atualiza barra de progresso
+                progress.style.width = (clampedProgress * 100) + '%';
+
+                // Esconde o indicador de scroll após começar a rolar
+                if (clampedProgress > 0.05) {
+                    scrollHint.style.opacity = '0';
+                    scrollHint.style.transition = 'opacity 0.3s';
+                } else {
+                    scrollHint.style.opacity = '1';
+                }
+
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(updateVideoOnScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
+        });
+    </script>
+
+</body>
+
+</html>
